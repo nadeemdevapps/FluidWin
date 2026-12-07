@@ -7,7 +7,7 @@
 FluidWin is my small personal project. One day I wondered what Windows would feel like if it were softer, more
 alive and more pleasant to use. So I started redesigning it, one piece at a time.
 
-It is an app that sits on top of Windows 11 and changes how it looks and feels. When you close it, Windows goes back
+It's an app that sits on top of Windows 11 and changes how it looks and feels. When you close it, Windows goes back
 exactly to how it was.
 
 <p align="center">
