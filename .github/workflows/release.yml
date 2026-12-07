@@ -51,20 +51,24 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up MSYS2 (UCRT64)
-        # compila.ps1 expects g++ and windres in C:\msys64\ucrt64\bin (the same
-        # toolchain used locally). The package pulls binutils, which has windres.
+        id: msys2
+        # compila.ps1 needs g++ and windres from the UCRT64 toolchain (the same
+        # one used locally). The package pulls binutils, which has windres. Its
+        # step output `msys2-location` is the actual install root (C:\msys64 on
+        # the runner today), passed to the script below instead of guessing.
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
-          location: C:\msys64
           update: true
           install: mingw-w64-ucrt-x86_64-gcc
 
       - name: Compile FluidWin.exe
         shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         # compila.ps1 links with -static, so the exe is a single file: no DLLs to
         # ship next to it.
-        run: powershell -ExecutionPolicy Bypass -File .\compila.ps1
+        run: powershell -ExecutionPolicy Bypass -File .\compila.ps1 -msys "$env:MSYS2_LOCATION"
 
       - name: Check the exe, build the zip and the checksum
         shell: pwsh
