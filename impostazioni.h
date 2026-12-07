@@ -588,7 +588,7 @@ private:
          L"Dal vivo mentre le sposti. Spento: meno memoria video",
          L"Live while you move them. Off: less video memory", &Valori::diretta, S_ANIMAZIONI},
         {L"Avvia con Windows", L"Start with Windows",
-         L"FluidWin si apre da solo quando accedi", L"FluidWin opens by itself when you sign in", &Valori::avvio, S_GENERALE},
+         L"NFwin si apre da solo quando accedi", L"NFwin opens by itself when you sign in", &Valori::avvio, S_GENERALE},
         {L"Cerca aggiornamenti", L"Check for updates",
          L"All'avvio chiede a GitHub se c'è una versione nuova", L"At startup it asks GitHub for a new version", &Valori::aggiornamenti, S_GENERALE},
         {L"Riduzione a icona animata", L"Animated minimize",
@@ -597,7 +597,7 @@ private:
          L"Le finestre aperte da Start o dalla ricerca crescono dal centro", L"Windows opened from Start or search grow from the center", &Valori::apertura, S_ANIMAZIONI},
         {L"Animazione di chiusura", L"Close animation",
          L"La finestra si rimpicciolisce e svanisce sul posto", L"The window shrinks and fades away in place", &Valori::chiusura, S_ANIMAZIONI},
-        {L"Affiancamento di FluidWin", L"FluidWin snapping",
+        {L"Affiancamento di NFwin", L"NFwin snapping",
          L"Bordi dello schermo e Win+frecce, al posto dello Snap di Windows", L"Screen edges and Win+arrows, instead of Windows Snap", &Valori::affianca, S_ANIMAZIONI},
         {L"Onda di luce della ricerca", L"Search light wave",
          L"I bordi dello schermo si accendono di colori", L"The edges of the screen light up with color", &Valori::onda, S_ANIMAZIONI},
@@ -605,7 +605,7 @@ private:
          L"Sempre visibile. Spento: compare solo quando serve", L"Always visible. Off: it appears only when needed", &Valori::notch, S_NOTCH},
         {L"Ora e data nel dock", L"Time and date in the dock",
          L"In fondo al dock, dopo il centro di controllo", L"At the end of the dock, after the control center", &Valori::oraDock, S_NOTCH},
-        {L"Notifiche di FluidWin", L"FluidWin notifications",
+        {L"Notifiche di NFwin", L"NFwin notifications",
          L"Escono dal notch, con il numero sulle icone del dock", L"They come out of the notch, with badges on the dock", &Valori::banner, S_NOTCH},
         {L"Volume nel notch", L"Volume in the notch",
          L"I tasti del volume mostrano il livello nel notch", L"The volume keys show the level in the notch", &Valori::volume, S_NOTCH},
@@ -1210,7 +1210,7 @@ private:
         // ---- barra laterale ----
         v.pen->SetColor(D2D1::ColorF(0,0,0,ospite ? .035f : v.scuro ? .18f : .035f));
         v.rt->FillRectangle({0, 0, B, H}, v.pen);
-        v.testo(L"FluidWin", fMarchio, {24 * d, 22 * d, B - 12 * d, 44 * d}, ink);
+        v.testo(L"NFwin", fMarchio, {24 * d, 22 * d, B - 12 * d, 44 * d}, ink);
         const std::wstring ver = versione();
         v.testo(ver.empty() ? std::wstring(testi::t(L"Impostazioni", L"Settings")) : testi::t(L"Impostazioni · ", L"Settings · ") + ver,
                 fSotto, {24 * d, 44 * d, B - 12 * d, 62 * d}, tenue);
@@ -1535,7 +1535,7 @@ private:
                 }
                 y += rs.bottom - rs.top + 6 * d;
             }
-            riga(L"FluidWin" + (ver.empty() ? std::wstring() : L" " + ver), testi::t(L"Windows reimmaginato · github.com/clooudfn/FluidWin", L"Windows reimagined · github.com/clooudfn/FluidWin"));
+            riga(L"NFwin" + (ver.empty() ? std::wstring() : L" " + ver), testi::t(L"Windows reimmaginato · github.com/nadeemdevapps/FluidWin", L"Windows reimagined · github.com/nadeemdevapps/FluidWin"));
             // diagnostica: versione, Windows, schermi, scheda video, impostazioni (niente dati personali), per chi
             // segnala un problema; il pulsante "Copia" a destra
             {
@@ -1557,7 +1557,7 @@ private:
                 const float yr = y;
                 const std::wstring tb = testi::t(L"Esci", L"Quit");
                 const float lw = v.larghezza(tb, fCentro) + 30 * d;
-                const float hr = riga(testi::t(L"Esci da FluidWin", L"Quit FluidWin"),
+                const float hr = riga(testi::t(L"Esci da NFwin", L"Quit NFwin"),
                      testi::t(L"Windows torna com'era. Bloccato? Ctrl+Alt+Maiusc+F12",
                               L"Windows goes back as it was. Stuck? Ctrl+Alt+Shift+F12"), lw + 12 * d);
                 const D2D1_RECT_F rb = {R - 16 * d - lw, yr + hr / 2 - 15 * d, R - 16 * d, yr + hr / 2 + 15 * d};
@@ -2023,7 +2023,7 @@ private:
         }
         if (sezione == S_TASTIERA) {
             riga(testi::t(L"Ctrl+Win+T", L"Ctrl+Win+T"), testi::t(L"Tiene la finestra attiva sempre in primo piano (di nuovo per toglierlo)", L"Keeps the active window always on top (again to undo)"));
-            riga(testi::t(L"Maiusc+clic destro", L"Shift+right-click"), testi::t(L"Il menu di Windows, anche con il menu di FluidWin acceso", L"The Windows menu, even with the FluidWin menu on"));
+            riga(testi::t(L"Maiusc+clic destro", L"Shift+right-click"), testi::t(L"Il menu di Windows, anche con il menu di NFwin acceso", L"The Windows menu, even with the NFwin menu on"));
         }
         if (sezione == S_CURSORE) disegnaCursori(L, R, y, e, ink, tenue, blu, rr, H);
         if (scorre) {
@@ -2070,8 +2070,8 @@ private:
             const std::wstring titolo = installando ? statoCursori : std::wstring(testi::t(L"Trascina qui un pacchetto di cursori", L"Drop a cursor pack here"));
             const std::wstring sotto = installando ? std::wstring(testi::t(L"Un momento…", L"One moment…"))
                                      : !statoCursori.empty() ? statoCursori
-                                     : std::wstring(testi::t(L"File .zip, .rar o .7z, oppure clicca per sceglierlo. Valgono solo con FluidWin aperto",
-                                                             L".zip, .rar or .7z file, or click to choose it. Used only while FluidWin is open"));
+                                     : std::wstring(testi::t(L"File .zip, .rar o .7z, oppure clicca per sceglierlo. Valgono solo con NFwin aperto",
+                                                             L".zip, .rar or .7z file, or click to choose it. Used only while NFwin is open"));
             v.testo(titolo, fVoce, {r.left + 22 * d, r.top + 20 * d, r.right - 22 * d, r.top + 44 * d}, inkS);
             v.testo(sotto, fSotto, {r.left + 22 * d, r.top + 46 * d, r.right - 22 * d, r.top + 70 * d},
                     erroreCursori && !installando ? D2D1::ColorF(0.95f, 0.30f, 0.30f, fe) : tenueS);

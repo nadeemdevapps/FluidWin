@@ -3894,7 +3894,7 @@ static void impostaPausa(bool p) {
     }
     aggiornaTransizioni();
     // (lstrcpynW tronca e chiude sempre: szTip e' di 128 caratteri, e una traduzione futura piu' lunga lo sforava)
-    lstrcpynW(gIcona.szTip, p ? testi::t(L"FluidWin (in pausa)", L"FluidWin (paused)") : L"FluidWin", ARRAYSIZE(gIcona.szTip));
+    lstrcpynW(gIcona.szTip, p ? testi::t(L"NFwin (in pausa)", L"NFwin (paused)") : L"NFwin", ARRAYSIZE(gIcona.szTip));
     Shell_NotifyIconW(NIM_MODIFY, &gIcona);
 }
 
@@ -4366,7 +4366,7 @@ static std::wstring diagnostica() {
         if (n) { std::vector<BYTE> v(n); VS_FIXEDFILEINFO* f = nullptr; UINT lf = 0;
             if (GetFileVersionInfoW(p, 0, n, v.data()) && VerQueryValueW(v.data(), L"\\", (void**)&f, &lf) && f) {
                 wchar_t s[32]; swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS)); ver = s; } }
-        riga(L"FluidWin %ls", ver.c_str());
+        riga(L"NFwin %ls", ver.c_str());
     }
     // Windows
     {
@@ -4375,7 +4375,7 @@ static std::wstring diagnostica() {
         DWORD ubr = 0, n = sizeof(ubr);
         RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"UBR", RRF_RT_REG_DWORD, nullptr, &ubr, &n);
         riga(L"Windows: %ls %ls, build %ls.%lu", leggi(L"EditionID").c_str(), leggi(L"DisplayVersion").c_str(), leggi(L"CurrentBuildNumber").c_str(), ubr);
-        riga(L"Lingua di Windows: 0x%04x, di FluidWin: %ls", GetUserDefaultUILanguage(), testi::nome(testi::attuale()));
+        riga(L"Lingua di Windows: 0x%04x, di NFwin: %ls", GetUserDefaultUILanguage(), testi::nome(testi::attuale()));
     }
     // schermi
     struct Ctx { std::wstring* t; } c{&t};
@@ -4497,7 +4497,7 @@ static void applicaImpostazioni() {
     if (v.lingua != linguaPrima) {
         if (linguaPrima >= 0 && gDockOk) gDock.linguaCambiata();
         linguaPrima = v.lingua;
-        lstrcpynW(gIcona.szTip, gPausa ? testi::t(L"FluidWin (in pausa)", L"FluidWin (paused)") : L"FluidWin", ARRAYSIZE(gIcona.szTip));
+        lstrcpynW(gIcona.szTip, gPausa ? testi::t(L"NFwin (in pausa)", L"NFwin (paused)") : L"NFwin", ARRAYSIZE(gIcona.szTip));
         if (gIcona.hWnd) Shell_NotifyIconW(NIM_MODIFY, &gIcona);
     }
     logf("impostazioni: gelatina=%d genio=%d volume=%d angolo=%d wintab=%d wins=%d banner=%d lingua=%d",
@@ -4627,7 +4627,7 @@ static LRESULT CALLBACK procMessaggi(HWND h, UINT m, WPARAM w, LPARAM l) {
             if (LOWORD(l) == WM_RBUTTONUP || LOWORD(l) == WM_LBUTTONUP) {
                 POINT pt; GetCursorPos(&pt);
                 SetForegroundWindow(h);   // cosi' la tastiera (Esc, frecce) arriva al menu
-                const int scelta = (int)menu::mostra({menu::titolo(L"FluidWin"), menu::separatore(),
+                const int scelta = (int)menu::mostra({menu::titolo(L"NFwin"), menu::separatore(),
                                                       menu::voce(testi::t(L"Impostazioni…", L"Settings…"), 3),
                                                       menu::voce(gPausa ? testi::t(L"Riprendi animazioni", L"Resume animations")
                                                                         : testi::t(L"Metti in pausa", L"Pause"), 1),
@@ -5334,7 +5334,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     gIcona.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP; gIcona.uCallbackMessage = WM_TRAY;
     gIcona.hIcon = LoadIconW(inst, MAKEINTRESOURCEW(1));
     if (!gIcona.hIcon) gIcona.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
-    wcscpy(gIcona.szTip, L"FluidWin");
+    wcscpy(gIcona.szTip, L"NFwin");
     Shell_NotifyIconW(NIM_ADD, &gIcona);
 
     gGenio.scoperta = scopertaSulloSchermo;

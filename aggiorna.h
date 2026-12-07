@@ -259,7 +259,7 @@ inline bool leggiRelease(const std::string& j, Versione& v) {
         for (a = spazi(j, a + 1); a < j.size() && j[a] == '{';) {
             std::string nome; stringa(j, campo(j, a, "name"), nome);
             std::string basso = nome; for (auto& c : basso) c = (char)tolower((unsigned char)c);
-            if (basso.rfind("fluidwin", 0) == 0 && basso.size() > 4 && basso.compare(basso.size() - 4, 4, ".zip") == 0) {
+            if (basso.rfind("nfwin", 0) == 0 && basso.size() > 4 && basso.compare(basso.size() - 4, 4, ".zip") == 0) {
                 const size_t pm = campo(j, a, "size");
                 if (pm != NIENTE && j[pm] >= '0' && j[pm] <= '9') v.misura = strtoull(j.c_str() + pm, nullptr, 10);
                 std::string dig, url;
@@ -332,13 +332,13 @@ inline bool installa(const Versione& v, std::wstring& perche, const std::functio
         scrivi("aggiornamenti: zip sul disco diverso da quello verificato, niente installazione"); return false;
     }
     std::string exe;
-    const bool estratto = cursori::tar(L"-xOf \"" + fileZip + L"\" FluidWin.exe", exe, 30000, 64u << 20);
+    const bool estratto = cursori::tar(L"-xOf \"" + fileZip + L"\" NFwin.exe", exe, 30000, 64u << 20);
     CloseHandle(blocco);
     DeleteFileW(fileZip.c_str());
-    if (!estratto || exe.size() < 4096 || exe[0] != 'M' || exe[1] != 'Z') { perche = testi::t(L"Nel pacchetto manca FluidWin.exe", L"FluidWin.exe is missing from the package"); return false; }
+    if (!estratto || exe.size() < 4096 || exe[0] != 'M' || exe[1] != 'Z') { perche = testi::t(L"Nel pacchetto manca NFwin.exe", L"NFwin.exe is missing from the package"); return false; }
     const std::wstring inUso = exeInUso(), nuovo = inUso + L".nuovo", vecchio = inUso + L".vecchio";
     if (!scriviFile(nuovo, exe)) {
-        perche = testi::t(L"Non posso scrivere nella cartella di FluidWin (serve l'amministratore?)", L"Can't write to FluidWin's folder (administrator needed?)");
+        perche = testi::t(L"Non posso scrivere nella cartella di NFwin (serve l'amministratore?)", L"Can't write to NFwin's folder (administrator needed?)");
         scrivi("aggiornamenti: cartella non scrivibile (%lu)", GetLastError()); return false;
     }
     if (versioneDi(nuovo) != v.testo) {
@@ -351,11 +351,11 @@ inline bool installa(const Versione& v, std::wstring& perche, const std::functio
     DeleteFileW(vecchio.c_str());
     if (!MoveFileExW(inUso.c_str(), vecchio.c_str(), MOVEFILE_REPLACE_EXISTING)) {
         DeleteFileW(nuovo.c_str());
-        perche = testi::t(L"Non posso sostituire FluidWin.exe", L"Can't replace FluidWin.exe"); scrivi("aggiornamenti: rinomina dell'exe in uso non riuscita (%lu)", GetLastError()); return false;
+        perche = testi::t(L"Non posso sostituire NFwin.exe", L"Can't replace NFwin.exe"); scrivi("aggiornamenti: rinomina dell'exe in uso non riuscita (%lu)", GetLastError()); return false;
     }
     if (!MoveFileExW(nuovo.c_str(), inUso.c_str(), MOVEFILE_REPLACE_EXISTING)) {
         const DWORD e = GetLastError();
-        perche = testi::t(L"Non posso sostituire FluidWin.exe", L"Can't replace FluidWin.exe");
+        perche = testi::t(L"Non posso sostituire NFwin.exe", L"Can't replace NFwin.exe");
         if (MoveFileExW(vecchio.c_str(), inUso.c_str(), MOVEFILE_REPLACE_EXISTING)) {   // si rimette com'era
             DeleteFileW(nuovo.c_str());
             scrivi("aggiornamenti: exe nuovo non messo al posto (%lu), rimesso il vecchio", e);
@@ -539,10 +539,10 @@ private:
         D2D1_COLOR_F ink = fin.inchiostro(), tenue = fin.inchiostro(0.62f);
         const D2D1_COLOR_F blu = fin.scuro ? D2D1::ColorF(0.40f, 0.68f, 1.0f, 1) : D2D1::ColorF(0.0f, 0.42f, 0.95f, 1);
         wchar_t t[160];
-        swprintf(t, 160, testi::t(L"È disponibile FluidWin %ls", L"FluidWin %ls is available"), v.testo.c_str());
+        swprintf(t, 160, testi::t(L"È disponibile NFwin %ls", L"NFwin %ls is available"), v.testo.c_str());
         fin.testo(t, fTitolo, {m, 12 * d, W - m, 36 * d}, ink);
         std::wstring sotto;
-        if (stato == PRONTO) { swprintf(t, 160, testi::t(L"Hai la %ls. Si scarica da GitHub e FluidWin si riavvia.", L"You have %ls. It downloads from GitHub and FluidWin restarts."), ora.c_str()); sotto = t; }
+        if (stato == PRONTO) { swprintf(t, 160, testi::t(L"Hai la %ls. Si scarica da GitHub e NFwin si riavvia.", L"You have %ls. It downloads from GitHub and NFwin restarts."), ora.c_str()); sotto = t; }
         else if (stato == SCARICA) { swprintf(t, 160, testi::t(L"Scaricamento… %d%%", L"Downloading… %d%%"), (int)std::lround(barra * 100)); sotto = t; }
         else if (stato == FATTO) sotto = testi::t(L"Installata. Riavvio…", L"Installed. Restarting…");
         else sotto = perche;

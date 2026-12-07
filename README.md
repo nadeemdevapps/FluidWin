@@ -1,6 +1,9 @@
 **English** | [Türkçe](docs/README.tr.md)
 
-# FluidWin
+# NFwin
+
+> **NFwin** is the personal build of FluidWin by [nadeemdevapps](https://github.com/nadeemdevapps).
+> The upstream project is [clooudfn/FluidWin](https://github.com/clooudfn/FluidWin).
 
 **Windows, redesigned from scratch. By one person, for the love of it.**
 
@@ -292,9 +295,9 @@ A release focused on fixes and on the feedback received after 1.2.0.
 
 ## How to try it
 
-1. Go to the **[latest release](../../releases/latest)** and download the `FluidWin-x.y.z.zip` file (under
+1. Go to the **[latest release](../../releases/latest)** and download the `NFwin-x.y.z.zip` file (under
    **Assets**).
-2. Extract it anywhere and open `FluidWin.exe`.
+2. Extract it anywhere and open `NFwin.exe`.
 
 That's it. There is nothing to install and nothing else to download.
 
@@ -305,27 +308,27 @@ You need **Windows 11**.
 
 ## How to close it
 
-Any of these quits FluidWin:
+Any of these quits NFwin:
 
-- right-click an empty spot of the dock, then **Quit FluidWin**;
-- **Settings**, **General**, **Quit FluidWin**;
-- the **control center** (the last icon on the right of the dock), then **In background**, **FluidWin**, **Exit**;
-- **Ctrl+Alt+Shift+F12**, the emergency exit. It is handled by a small separate FluidWin process, so it works even if
-  FluidWin hangs: if FluidWin does not respond, it is closed by force and Windows is put back anyway.
+- right-click an empty spot of the dock, then **Quit NFwin**;
+- **Settings**, **General**, **Quit NFwin**;
+- the **control center** (the last icon on the right of the dock), then **In background**, **NFwin**, **Exit**;
+- **Ctrl+Alt+Shift+F12**, the emergency exit. It is handled by a small separate NFwin process, so it works even if
+  NFwin hangs: if it does not respond, it is closed by force and Windows is put back anyway.
 
-When FluidWin quits (or crashes, or is closed from Task Manager), Windows goes back to how it was: the taskbar
+When NFwin quits (or crashes, or is closed from Task Manager), Windows goes back to how it was: the taskbar
 reappears, windows are visible and opaque again, Windows' own animations, Snap, cursors and "always on top" are
-restored, and the space reserved for the dock is released. FluidWin never changes Windows system files.
+restored, and the space reserved for the dock is released. NFwin never changes Windows system files.
 
-One exception: if you turned on **FluidWin notifications**, the Windows notification banners stay off until you turn
+One exception: if you turned on **NFwin notifications**, the Windows notification banners stay off until you turn
 that option off, because Windows only reads that setting when you sign in.
 
-From the settings you can also turn each feature on or off. To remove FluidWin completely, quit it and delete its
+From the settings you can also turn each feature on or off. To remove NFwin completely, quit it and delete its
 folder.
 
 ## Updates
 
-When a new version is published here, FluidWin tells you the next time it starts, with a small card in the top-right
+When a new version is published here, NFwin tells you the next time it starts, with a small card in the top-right
 corner. Click **Download**: it downloads the new version from this page, checks that the file is exactly the published
 one, replaces itself and restarts. Nothing happens unless you click. You can turn the check off in the settings,
 **General**, **Check for updates**.

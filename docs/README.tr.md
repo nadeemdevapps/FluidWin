@@ -1,6 +1,6 @@
 [English](../README.md) | **Türkçe**
 
-# FluidWin
+# NFwin
 
 > Bu sayfa, [İngilizce README](../README.md) dosyasının Türkçe çevirisidir. Sürüm notları yalnızca İngilizce sürümde yer alır.
 
@@ -142,9 +142,9 @@ biçimini, dock'un yerini ve FluidWin'in kendi duvar kağıtlarından birini de 
 
 ## Nasıl denerim
 
-1. **[Son sürüme](../../../releases/latest)** gidin ve `FluidWin-x.y.z.zip` dosyasını indirin (**Assets**
+1. **[Son sürüme](../../../releases/latest)** gidin ve `NFwin-x.y.z.zip` dosyasını indirin (**Assets**
    altında).
-2. Herhangi bir yere çıkarın ve `FluidWin.exe` dosyasını açın.
+2. Herhangi bir yere çıkarın ve `NFwin.exe` dosyasını açın.
 
 Hepsi bu. Kurulacak ve indirilecek başka bir şey yok.
 

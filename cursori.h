@@ -528,7 +528,7 @@ inline Esito installa(const std::wstring& sorgente) {
         if (f != INVALID_HANDLE_VALUE) CloseHandle(f);
     }
     if (dove == tmp) cancellaCartella(tmp);
-    if (!copie) { cancellaCartella(pronto); return no(L"non salvato nella cartella di FluidWin|could not be saved in the FluidWin folder"); }
+    if (!copie) { cancellaCartella(pronto); return no(L"non salvato nella cartella di NFwin|could not be saved in the NFwin folder"); }
     // al posto di quello vecchio (se c'era): prima di lato, poi il nuovo al suo nome, poi via il vecchio
     const std::wstring vecchio = percorso(base, L"_vecchio-" + ok);
     cancellaCartella(vecchio);
@@ -537,11 +537,11 @@ inline Esito installa(const std::wstring& sorgente) {
     if (!MoveFileW(pronto.c_str(), fin.c_str())) {
         if (cera) MoveFileW(vecchio.c_str(), fin.c_str());   // (rimesso com'era)
         cancellaCartella(pronto);
-        return no(L"non salvato nella cartella di FluidWin|could not be saved in the FluidWin folder");
+        return no(L"non salvato nella cartella di NFwin|could not be saved in the NFwin folder");
     }
     if (cera) cancellaCartella(vecchio);
     e.ok = esiste(ok);
-    if (!e.ok) e.errore = L"non salvato nella cartella di FluidWin|could not be saved in the FluidWin folder";
+    if (!e.ok) e.errore = L"non salvato nella cartella di NFwin|could not be saved in the NFwin folder";
     gRevisione++;   // (anche se ha lo stesso nome di quello in uso: va riapplicato, vedi applicaSeCambiato)
     if (registro) { char b[300]; snprintf(b, sizeof(b), "cursori: installato \"%ls\" (%d posti su %d)", ok.c_str(), e.quanti, N_POSTI); registro(b); }
     return e;

@@ -16,12 +16,12 @@ BEGIN
         BLOCK "041004B0"
         BEGIN
             VALUE "CompanyName",      "Clooudy"
-            VALUE "FileDescription",  "FluidWin"
+            VALUE "FileDescription",  "NFwin"
             VALUE "FileVersion",      "1.5.1"
             VALUE "InternalName",     "FluidWin"
             VALUE "LegalCopyright",   "Copyright (c) 2026 Clooudy - licenza MIT"
-            VALUE "OriginalFilename", "FluidWin.exe"
-            VALUE "ProductName",      "FluidWin"
+            VALUE "OriginalFilename", "NFwin.exe"
+            VALUE "ProductName",      "NFwin"
             VALUE "ProductVersion",   "1.5.1"
         END
     END

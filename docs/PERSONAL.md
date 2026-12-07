@@ -30,6 +30,16 @@ upstream repository and it does not need to stay in sync with it.
 - No Actions artifacts are uploaded: the exe is only a release asset, so the
   account's Actions storage quota stays free.
 
+## Naming
+
+- The visible name of the build is **NFwin** (exe `NFwin.exe`, zip
+  `NFwin-x.y.z.zip`, release titles, tray tooltip, menus, settings, update card,
+  README). It tells users this is the personal build.
+- Internal names stay **FluidWin** on purpose: window classes, mutex, registry
+  keys, `%LOCALAPPDATA%\FluidWin`, the settings keys and the repository name. This
+  keeps the code close to upstream, so a future sync or upstream PR touches fewer
+  files.
+
 ## Remotes
 
 - `origin` = `https://github.com/nadeemdevapps/FluidWin.git` (this repository; push).

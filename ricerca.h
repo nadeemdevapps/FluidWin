@@ -646,7 +646,7 @@ private:
                 {L"Accessibilità", L"Accessibility", L"testo grande contrasto narratore large text contrast narrator", L"ms-settings:easeofaccess"},
                 {L"Pannello di controllo", L"Control Panel", L"classico classic", L"control"},
                 {L"Gestione attività", L"Task Manager", L"processi task manager processes", L"taskmgr"},
-                {L"Impostazioni di FluidWin", L"FluidWin settings", L"dock gelatina genio panoramica jelly genie overview", L"*fluidwin"},
+                {L"Impostazioni di NFwin", L"NFwin settings", L"dock gelatina genio panoramica jelly genie overview", L"*fluidwin"},
         };
         static std::vector<Risultato> p[testi::N_LINGUE];
         std::vector<Risultato>& v = p[testi::attuale()];

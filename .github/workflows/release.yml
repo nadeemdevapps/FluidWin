@@ -1,4 +1,4 @@
-# Build & release: every push to main compiles FluidWin and publishes a GitHub
+# Build & release: every push to main compiles NFwin and publishes a GitHub
 # Release with the built exe attached. Any failed step stops the run, so a
 # broken build never publishes a release.
 #
@@ -11,9 +11,9 @@
 # is deliberately no actions/upload-artifact step here.
 #
 # Version: the base (1.5.1) is in icona.rc and bumped by hand. The release number
-# (R1, R2, ...) becomes the 4th part of the exe version: v1.5.1.2 is "FluidWin
+# (R1, R2, ...) becomes the 4th part of the exe version: v1.5.1.2 is "NFwin
 # 1.5.1 R2". It keeps counting after the highest published number, across
-# base-version bumps. Tag and exe version must match, because FluidWin's own
+# base-version bumps. Tag and exe version must match, because NFwin's own
 # update check (aggiorna.h, pointed at this repository) compares them.
 #
 # No path filter on purpose: every commit on main publishes, as requested. A
@@ -102,7 +102,7 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "FULL_VERSION=$full"
           "Release R$number, version $full (base $base)"
 
-      - name: Compile FluidWin.exe
+      - name: Compile NFwin.exe
         shell: pwsh
         env:
           MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
@@ -114,9 +114,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if (-not (Test-Path .\FluidWin.exe)) { throw 'compila.ps1 produced no FluidWin.exe' }
-          $exe = Get-Item .\FluidWin.exe
-          if ($exe.Length -lt 1MB) { throw "FluidWin.exe is only $($exe.Length) bytes" }
+          if (-not (Test-Path .\NFwin.exe)) { throw 'compila.ps1 produced no NFwin.exe' }
+          $exe = Get-Item .\NFwin.exe
+          if ($exe.Length -lt 1MB) { throw "NFwin.exe is only $($exe.Length) bytes" }
 
           # The version was patched in icona.rc before compiling (base +
           # release number); the exe must carry exactly that one, because the
@@ -127,12 +127,12 @@ jobs:
           $version = $env:VERSION
 
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item .\FluidWin.exe dist\FluidWin.exe -Force
-          # Same name the README and the in-app updater expect (FluidWin-x.y.z.zip
-          # with FluidWin.exe inside).
-          Compress-Archive -Path .\FluidWin.exe -DestinationPath "dist\FluidWin-$version.zip" -Force
-          $hash = (Get-FileHash .\FluidWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  FluidWin.exe" | Set-Content -Path dist\FluidWin.exe.sha256 -Encoding ascii
+          Copy-Item .\NFwin.exe dist\NFwin.exe -Force
+          # Same name the README and the in-app updater expect (NFwin-x.y.z.zip
+          # with NFwin.exe inside).
+          Compress-Archive -Path .\NFwin.exe -DestinationPath "dist\NFwin-$version.zip" -Force
+          $hash = (Get-FileHash .\NFwin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  NFwin.exe" | Set-Content -Path dist\NFwin.exe.sha256 -Encoding ascii
 
           "Version $env:FULL_VERSION, exe $($exe.Length) bytes, sha256 $hash"
 
@@ -148,25 +148,25 @@ jobs:
 
           $number = $env:RELEASE_NO
           $tag = "v$env:FULL_VERSION"
-          $title = "FluidWin $env:VERSION R$number"
+          $title = "NFwin $env:VERSION R$number"
           $sha = $env:GITHUB_SHA.Substring(0, 7)
 
           $notes = @'
-          **FluidWin {0} R{1}**
+          **NFwin {0} R{1}**
 
           Automatic build from `main` at commit `{2}`. Version `{3}`.
 
-          **Download:** **FluidWin.exe** - one file, nothing to install. Or the `FluidWin-{0}.zip` package. Open `FluidWin.exe`; Windows 11 is required.
+          **Download:** **NFwin.exe** - one file, nothing to install. Or the `NFwin-{0}.zip` package. Open `NFwin.exe`; Windows 11 is required.
 
           - Windows may say "Windows protected your PC" (the exe has no digital signature): click **More info**, then **Run anyway**.
-          - Closing FluidWin puts the Windows taskbar back; FluidWin never changes Windows system files.
-          - SHA-256 of the exe: `FluidWin.exe.sha256`.
-          - The update check inside FluidWin follows this repository: the next release updates it by itself.
+          - Closing NFwin puts the Windows taskbar back; NFwin never changes Windows system files.
+          - SHA-256 of the exe: `NFwin.exe.sha256`.
+          - The update check inside NFwin follows this repository: the next release updates it by itself.
           '@
           $notes = $notes -f $env:VERSION, $number, $sha, $env:FULL_VERSION
           Set-Content -Path notes.md -Value $notes -Encoding ascii
 
-          $assets = @("dist\FluidWin.exe", "dist\FluidWin-$env:VERSION.zip", "dist\FluidWin.exe.sha256")
+          $assets = @("dist\NFwin.exe", "dist\NFwin-$env:VERSION.zip", "dist\NFwin.exe.sha256")
 
           # If this exact tag already exists (for example a manual retry that
           # reuses the number), upload over the assets instead of failing on
@@ -184,4 +184,4 @@ jobs:
               --latest
             if ($LASTEXITCODE) { throw "gh release create failed ($LASTEXITCODE)" }
           }
-          "Release $tag published with FluidWin.exe."
+          "Release $tag published with NFwin.exe."

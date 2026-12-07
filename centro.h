@@ -2146,7 +2146,7 @@ inline auto Motore::disegnaControllo(bool scuro, D2D1_COLOR_F ink) -> void {
     y += th + tg;
     const bool tScuro = sistema::Sistema::temaScuro();
     piastrella({16 * dpi, y, 16 * dpi + mezzo, y + th}, A_TEMA, tScuro, testi::t(L"Tema scuro", L"Dark theme"), tScuro ? testi::t(L"Attivo", L"On") : testi::t(L"Spento", L"Off"), scuro, ink);
-    piastrella({16 * dpi + mezzo + 10 * dpi, y, PW - 16 * dpi, y + th}, A_FLUIDWIN, false, L"FluidWin", testi::t(L"Impostazioni", L"Settings"), scuro, ink);
+    piastrella({16 * dpi + mezzo + 10 * dpi, y, PW - 16 * dpi, y + th}, A_FLUIDWIN, false, L"NFwin", testi::t(L"Impostazioni", L"Settings"), scuro, ink);
     // tieni sveglio e non disturbare (comodita.h): il clic apre il menu delle durate
     y += th + tg;
     piastrella({16 * dpi, y, 16 * dpi + mezzo, y + th}, A_SVEGLIO, comodita::sveglio(), testi::t(L"Non dormire", L"Keep awake"),
@@ -3007,7 +3007,7 @@ inline auto Motore::elencaAppSfondo() -> std::vector<AppSfondo> {
             AppSfondo a; a.exe = exe;
             wchar_t tip[256] = L""; DWORD ts = sizeof(tip);
             RegGetValueW(k, sub, L"InitialTooltip", RRF_RT_REG_SZ, nullptr, tip, &ts);
-            a.nome = exe == proprio ? L"FluidWin" : exe.find(L"securityhealthsystray") != std::wstring::npos ? testi::t(L"Sicurezza di Windows", L"Windows Security") : nomeDaTooltip(tip);
+            a.nome = exe == proprio ? L"NFwin" : exe.find(L"securityhealthsystray") != std::wstring::npos ? testi::t(L"Sicurezza di Windows", L"Windows Security") : nomeDaTooltip(tip);
             if (a.nome.empty()) a.nome = nomeExe(exe);
             a.chiaveReg = sub;   // l'icona la chiede poi il thread principale
             // come si apre: rilanciarle e' il modo ufficiale (le app da area di notifica mostrano la loro finestra)

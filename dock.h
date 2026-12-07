@@ -5979,7 +5979,7 @@ private:
             SetForegroundWindow(icone);
             // "Mostra il desktop" con finestre da ridurre; "Ripristina le finestre" se quelle ridotte cosi' sono ancora
             // ridotte e non ce ne sono altre aperte (issue #24)
-            std::vector<menu::Voce> vv = {menu::titolo(L"FluidWin")};
+            std::vector<menu::Voce> vv = {menu::titolo(L"NFwin")};
             // (tutte e due quando servono: una finestra rimasta aperta, per esempio elevata, toglieva il ripristino delle
             // altre, R20261121-001416-S9)
             const bool aperte = !finestreDelDock().empty();
@@ -6003,9 +6003,9 @@ private:
                 vv.push_back(vn);
             }
             if (vv.size() > 1) vv.push_back(menu::separatore());
-            vv.push_back(menu::voce(testi::t(L"Impostazioni di FluidWin…", L"FluidWin settings…"), 1));
+            vv.push_back(menu::voce(testi::t(L"Impostazioni di NFwin…", L"NFwin settings…"), 1));
             // (con la barra di Windows nascosta l'icona nell'area di notifica non si vede: qui l'uscita si trova, #16)
-            if (esci) vv.push_back(menu::voce(testi::t(L"Esci da FluidWin", L"Quit FluidWin"), 4));
+            if (esci) vv.push_back(menu::voce(testi::t(L"Esci da NFwin", L"Quit NFwin"), 4));
             const int s = (int)menu::mostra(vv, puntoMenu(pt), icone, lato == 0);
             if (sub) DestroyMenu(sub);
             if (s == 1 && impostazioni) impostazioni(nullptr);

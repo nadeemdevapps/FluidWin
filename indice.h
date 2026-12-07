@@ -52,7 +52,7 @@ inline std::vector<File> cerca(const std::wstring& q, int quanti, bool tuttoIndi
         // IConditionFactory 4 + CreateTrueFalse, CreateNegation, CreateCompoundFromObjectArray, CreateCompoundFromArray)
         SUCCEEDED(((HRESULT (STDMETHODCALLTYPE*)(void*, const PROPERTYKEY&, CONDITION_OPERATION, LPCWSTR, LPCWSTR, int, REFIID, void**))(*(void***)cf)[11])(
             cf, NOME, COP_VALUE_CONTAINS, q.c_str(), nullptr, 0 /* CONDITION_CREATION_DEFAULT */, IID_Condizione, (void**)&cond)) && cond) {
-        sf->SetDisplayName(L"FluidWin");
+        sf->SetDisplayName(L"NFwin");
         sf->SetCondition(cond);
         if (!tuttoIndice) {
             PIDLIST_ABSOLUTE profilo = nullptr;
