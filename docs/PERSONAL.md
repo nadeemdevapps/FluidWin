@@ -13,6 +13,18 @@ upstream repository and it does not need to stay in sync with it.
   based on `upstream/main`, stay separate from personal work, and are not part of
   `main` unless the upstream PR is merged or the work is deliberately brought back.
 
+## Releases
+
+- Every push to `main` runs `.github/workflows/release.yml`: it compiles
+  `FluidWin.exe` with the same `compila.ps1` and MSYS2 UCRT64 toolchain used
+  locally, checks the version, and publishes a GitHub Release with
+  `FluidWin.exe`, `FluidWin-x.y.z.zip` and `FluidWin.exe.sha256` attached.
+- The base version is `FILEVERSION` in `icona.rc`, bumped by hand. The release
+  number at the end (`R1`, `R2`, ...) is added by the workflow and keeps counting
+  after the highest published `-R<n>`.
+- No Actions artifacts are uploaded: the exe is only a release asset, so the
+  account's Actions storage quota stays free.
+
 ## Remotes
 
 - `origin` = `https://github.com/nadeemdevapps/FluidWin.git` (this repository; push).

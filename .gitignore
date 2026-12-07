@@ -1,8 +1,10 @@
 # Si pubblica solo cio' che e' elencato qui sotto: tutto il resto (exe di prova, esperimenti, catture dello schermo,
 # copie di sicurezza, note di lavoro) resta solo sul PC.
-*
+* 
 !.gitignore
 !.gitattributes
+!.github/
+!.github/**
 !*.h
 !fluidwin.cpp
 !icona.rc

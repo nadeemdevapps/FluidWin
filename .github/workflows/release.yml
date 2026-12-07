@@ -1,0 +1,154 @@
+# Build & release: every push to main compiles FluidWin and publishes a GitHub
+# Release with the built exe attached. Any failed step stops the run, so a
+# broken build never publishes a release.
+#
+# One workflow does the whole pipeline (like CI & Release in the Android repos):
+#   push to main / manual run -> compile -> check -> zip + sha256 -> release
+#
+# Quota note (same trick as the Android repos): the exe is attached to the
+# RELEASE, never uploaded as an Actions artifact. Artifacts count against the
+# account's Actions storage (500 MB free, shared); release assets do not. There
+# is deliberately no actions/upload-artifact step here.
+#
+# Version: read from icona.rc (FILEVERSION), bumped by hand when you want. Every
+# release adds its own number at the end: v<version>-R<n> (FluidWin 1.5.1 R3).
+# n continues after the highest -R<n> already published, so it keeps counting
+# across version bumps without any state to maintain. The newest release is
+# always GitHub's "Latest" (the README links to releases/latest).
+#
+# No path filter on purpose: every commit on main publishes, as requested. A
+# docs-only commit rebuilds the same exe; add `paths:` here later if that noise
+# is not wanted.
+
+name: Build & release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Create the GitHub Release (false = build only)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+# A newer commit cancels the older queued/running build: only the newest commit
+# needs a release, and a superseded build should not publish.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile and release
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up MSYS2 (UCRT64)
+        # compila.ps1 expects g++ and windres in C:\msys64\ucrt64\bin (the same
+        # toolchain used locally). The package pulls binutils, which has windres.
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          location: C:\msys64
+          update: true
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Compile FluidWin.exe
+        shell: pwsh
+        # compila.ps1 links with -static, so the exe is a single file: no DLLs to
+        # ship next to it.
+        run: powershell -ExecutionPolicy Bypass -File .\compila.ps1
+
+      - name: Check the exe, build the zip and the checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path .\FluidWin.exe)) { throw 'compila.ps1 produced no FluidWin.exe' }
+          $exe = Get-Item .\FluidWin.exe
+          if ($exe.Length -lt 1MB) { throw "FluidWin.exe is only $($exe.Length) bytes" }
+
+          # The version lives in icona.rc; the exe must carry the same one (the
+          # app shows it and its update check compares it).
+          $rc = Get-Content .\icona.rc -Raw
+          if ($rc -notmatch 'FILEVERSION\s+(\d+),(\d+),(\d+)') { throw 'FILEVERSION not found in icona.rc' }
+          $version = "$($Matches[1]).$($Matches[2]).$($Matches[3])"
+          if ($exe.VersionInfo.FileVersion -ne $version) {
+            throw "icona.rc says $version but the exe says $($exe.VersionInfo.FileVersion)"
+          }
+
+          New-Item -ItemType Directory -Force dist | Out-Null
+          # Same name the README and the in-app updater expect (FluidWin-x.y.z.zip
+          # with FluidWin.exe inside).
+          Compress-Archive -Path .\FluidWin.exe -DestinationPath "dist\FluidWin-$version.zip" -Force
+          $hash = (Get-FileHash .\FluidWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  FluidWin.exe" | Set-Content -Path dist\FluidWin.exe.sha256 -Encoding ascii
+
+          Add-Content -Path $env:GITHUB_ENV -Value "VERSION=$version"
+          "Version $version, exe $($exe.Length) bytes, sha256 $hash"
+
+      - name: Publish the GitHub release
+        # Fork PRs never reach main, and a manual run can build without
+        # publishing (publish = false). Everything else publishes.
+        if: github.event_name == 'push' || inputs.publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # Release number at the end of the version: R1, R2, R3... The base
+          # version (1.5.1) is bumped by hand in icona.rc; this counter keeps
+          # going after the highest -R<n> already published, so it never
+          # repeats when the base version changes.
+          $json = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName
+          if ($LASTEXITCODE) { throw "gh release list failed ($LASTEXITCODE)" }
+          $last = 0
+          foreach ($release in ($json | ConvertFrom-Json)) {
+            if ($release.tagName -match '-R(\d+)$') { $last = [Math]::Max($last, [int]$Matches[1]) }
+          }
+          $number = $last + 1
+          $tag = "v$env:VERSION-R$number"
+          $title = "FluidWin $env:VERSION R$number"
+          $sha = $env:GITHUB_SHA.Substring(0, 7)
+
+          $notes = @'
+          **FluidWin {0} R{1}**
+
+          Automatic build from `main` at commit `{2}`.
+
+          **Download:** **FluidWin.exe** - one file, nothing to install. Or the `FluidWin-{0}.zip` package. Open `FluidWin.exe`; Windows 11 is required.
+
+          - Windows may say "Windows protected your PC" (the exe has no digital signature): click **More info**, then **Run anyway**.
+          - Closing FluidWin puts the Windows taskbar back; FluidWin never changes Windows system files.
+          - SHA-256 of the exe: `FluidWin.exe.sha256`.
+          - Built from the personal fork `nadeemdevapps/FluidWin`; FluidWin's own update check follows the upstream repository.
+          '@
+          $notes = $notes -f $env:VERSION, $number, $sha
+          Set-Content -Path notes.md -Value $notes -Encoding ascii
+
+          $assets = @("dist\FluidWin.exe", "dist\FluidWin-$env:VERSION.zip", "dist\FluidWin.exe.sha256")
+
+          # If this exact tag already exists (for example a manual retry that
+          # reuses the number), upload over the assets instead of failing on
+          # "release already exists".
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --repo $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE) { throw "gh release upload failed ($LASTEXITCODE)" }
+          } else {
+            gh release create $tag @assets `
+              --repo $env:GITHUB_REPOSITORY `
+              --target $env:GITHUB_SHA `
+              --title $title `
+              --notes-file notes.md `
+              --latest
+            if ($LASTEXITCODE) { throw "gh release create failed ($LASTEXITCODE)" }
+          }
+          "Release $tag published with FluidWin.exe."
