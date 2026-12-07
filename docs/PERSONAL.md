@@ -43,5 +43,22 @@ on a branch and then merged into `main`.
 - Features that only make sense with specific hardware are not kept. The Logitech
   G HUB widget was removed because there is no Logitech hardware here.
 
+## Future option: standalone repository
+
+This repository is a fork on purpose for now: the fork keeps the door open for
+upstream pull requests and for pulling new upstream releases.
+
+If upstream stops making useful developments, or the personal direction becomes more
+important, the repository can become standalone:
+
+- create a new repository under the owner's account and push `main` there;
+- keep `upstream` as a fetch-only remote for occasional reference;
+- the trade-off: to send an upstream pull request later, we would have to fork the
+  upstream repository again;
+- syncing with upstream would be manual.
+
+That decision is not made now. Until then, `main` stays the personal branch and
+`feat/*` stays the upstream pull-request path.
+
 `WORKLOG.md` is the local work log (ignored by git); it records each change and how
 it was verified. This file is the tracked policy note.
