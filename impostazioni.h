@@ -1099,7 +1099,11 @@ private:
             std::vector<BYTE> b(n);
             VS_FIXEDFILEINFO* f = nullptr; UINT lf = 0;
             if (GetFileVersionInfoW(p, 0, n, b.data()) && VerQueryValueW(b.data(), L"\\", (void**)&f, &lf) && f) {
-                wchar_t s[32]; swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS));
+                // 4a cifra = numero della release (1.5.1.4): si mostra quando c'e'
+                const unsigned d4 = LOWORD(f->dwFileVersionLS);
+                wchar_t s[32];
+                if (d4) swprintf(s, 32, L"%u.%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS), d4);
+                else swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS));
                 r = s;
             }
         }

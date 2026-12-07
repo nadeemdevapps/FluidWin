@@ -4365,7 +4365,11 @@ static std::wstring diagnostica() {
         DWORD h = 0, n = GetFileVersionInfoSizeW(p, &h); std::wstring ver = L"?";
         if (n) { std::vector<BYTE> v(n); VS_FIXEDFILEINFO* f = nullptr; UINT lf = 0;
             if (GetFileVersionInfoW(p, 0, n, v.data()) && VerQueryValueW(v.data(), L"\\", (void**)&f, &lf) && f) {
-                wchar_t s[32]; swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS)); ver = s; } }
+                const unsigned d4 = LOWORD(f->dwFileVersionLS);
+                wchar_t s[32];
+                if (d4) swprintf(s, 32, L"%u.%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS), d4);
+                else swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS));
+                ver = s; } }
         riga(L"NFwin %ls", ver.c_str());
     }
     // Windows
