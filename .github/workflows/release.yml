@@ -88,6 +88,7 @@ jobs:
           }
 
           New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item .\FluidWin.exe dist\FluidWin.exe -Force
           # Same name the README and the in-app updater expect (FluidWin-x.y.z.zip
           # with FluidWin.exe inside).
           Compress-Archive -Path .\FluidWin.exe -DestinationPath "dist\FluidWin-$version.zip" -Force
