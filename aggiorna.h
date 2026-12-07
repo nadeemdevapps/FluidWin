@@ -5,8 +5,8 @@
 // posto di quello in uso (rinominato: Windows lo permette anche mentre gira) e FluidWin si riavvia. Al prossimo avvio
 // il vecchio si cancella. Se un passo non riesce, il file in uso resta quello di prima e l'avviso offre la pagina della
 // release.
-// Fonti accettate: solo api.github.com per il controllo e solo gli allegati delle release di clooudfn/FluidWin
-// (https://github.com/clooudfn/FluidWin/releases/download/...) per lo zip. Senza impronta pubblicata non si installa.
+// Fonti accettate: solo api.github.com per il controllo e solo gli allegati delle release di nadeemdevapps/FluidWin
+// (https://github.com/nadeemdevapps/FluidWin/releases/download/...) per lo zip. Senza impronta pubblicata non si installa.
 #pragma once
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -29,8 +29,8 @@
 
 namespace aggiorna {
 
-inline const wchar_t* REPO = L"/repos/clooudfn/FluidWin/releases/latest";
-inline const char* PREFISSO_ZIP = "https://github.com/clooudfn/FluidWin/releases/download/";
+inline const wchar_t* REPO = L"/repos/nadeemdevapps/FluidWin/releases/latest";
+inline const char* PREFISSO_ZIP = "https://github.com/nadeemdevapps/FluidWin/releases/download/";
 
 // FluidWin si chiude: i thread smettono al prossimo passo (vedi dettagli::fermato)
 namespace dettagli { inline std::atomic<bool>& fermato(); }
@@ -82,14 +82,19 @@ inline bool piuNuova(const std::wstring& a, const std::wstring& b) {   // a > b
     return x > y;
 }
 
-// versione di un exe (VERSIONINFO): "1.2.2"
+// versione di un exe (VERSIONINFO): "1.2.2" oppure "1.2.2.7" (4a cifra = numero della release)
 inline std::wstring versioneDi(const std::wstring& exe) {
     DWORD z = 0, n = GetFileVersionInfoSizeW(exe.c_str(), &z);
     if (!n) return L"";
     std::vector<BYTE> b(n);
     VS_FIXEDFILEINFO* f = nullptr; UINT lf = 0;
     if (!GetFileVersionInfoW(exe.c_str(), 0, n, b.data()) || !VerQueryValueW(b.data(), L"\\", (void**)&f, &lf) || !f) return L"";
-    wchar_t s[32]; swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS));
+    // la 4a cifra si mostra solo quando c'e' (0 = versione "1.2.3" come prima): il controllo la confronta con
+    // il tag della release, che per le release del repository personale e' "1.5.1.2" (1.5.1 R2)
+    const unsigned d = LOWORD(f->dwFileVersionLS);
+    wchar_t s[32];
+    if (d) swprintf(s, 32, L"%u.%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS), d);
+    else swprintf(s, 32, L"%u.%u.%u", HIWORD(f->dwFileVersionMS), LOWORD(f->dwFileVersionMS), HIWORD(f->dwFileVersionLS));
     return s;
 }
 inline std::wstring exeInUso() { wchar_t p[MAX_PATH * 2] = L""; GetModuleFileNameW(nullptr, p, MAX_PATH * 2); return p; }
@@ -247,7 +252,7 @@ inline bool leggiRelease(const std::string& j, Versione& v) {
     if (vero("draft") || vero("prerelease")) return false;
     stringa(j, campo(j, rel, "html_url"), pagina);
     v.testo = daUtf8(tag); if (!v.testo.empty() && (v.testo[0] == L'v' || v.testo[0] == L'V')) v.testo.erase(0, 1);
-    v.pagina = pagina.rfind("https://github.com/clooudfn/FluidWin/", 0) == 0 ? daUtf8(pagina) : L"https://github.com/clooudfn/FluidWin/releases/latest";
+    v.pagina = pagina.rfind("https://github.com/nadeemdevapps/FluidWin/", 0) == 0 ? daUtf8(pagina) : L"https://github.com/nadeemdevapps/FluidWin/releases/latest";
     // allegato: il primo .zip il cui nome comincia con FluidWin (FluidWin-1.2.3.zip), oggetto per oggetto dell'array
     size_t a = campo(j, rel, "assets");
     if (a != NIENTE && j[a] == '[') {

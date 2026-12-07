@@ -20,8 +20,13 @@ upstream repository and it does not need to stay in sync with it.
   locally, checks the version, and publishes a GitHub Release with
   `FluidWin.exe`, `FluidWin-x.y.z.zip` and `FluidWin.exe.sha256` attached.
 - The base version is `FILEVERSION` in `icona.rc`, bumped by hand. The release
-  number at the end (`R1`, `R2`, ...) is added by the workflow and keeps counting
-  after the highest published `-R<n>`.
+  number at the end (`R1`, `R2`, ...) is added by the workflow as the 4th part of
+  the exe version (`1.5.1.2` is "FluidWin 1.5.1 R2") and keeps counting after the
+  highest published one.
+- `aggiorna.h` points at this repository, so a FluidWin installed from these
+  releases updates itself from them: the release tag is the version (4 parts when
+  the release number is there) and the zip attached to it is checked against
+  GitHub's SHA-256 before replacing the exe.
 - No Actions artifacts are uploaded: the exe is only a release asset, so the
   account's Actions storage quota stays free.
 

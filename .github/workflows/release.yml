@@ -10,11 +10,11 @@
 # account's Actions storage (500 MB free, shared); release assets do not. There
 # is deliberately no actions/upload-artifact step here.
 #
-# Version: read from icona.rc (FILEVERSION), bumped by hand when you want. Every
-# release adds its own number at the end: v<version>-R<n> (FluidWin 1.5.1 R3).
-# n continues after the highest -R<n> already published, so it keeps counting
-# across version bumps without any state to maintain. The newest release is
-# always GitHub's "Latest" (the README links to releases/latest).
+# Version: the base (1.5.1) is in icona.rc and bumped by hand. The release number
+# (R1, R2, ...) becomes the 4th part of the exe version: v1.5.1.2 is "FluidWin
+# 1.5.1 R2". It keeps counting after the highest published number, across
+# base-version bumps. Tag and exe version must match, because FluidWin's own
+# update check (aggiorna.h, pointed at this repository) compares them.
 #
 # No path filter on purpose: every commit on main publishes, as requested. A
 # docs-only commit rebuilds the same exe; add `paths:` here later if that noise
@@ -62,6 +62,46 @@ jobs:
           update: true
           install: mingw-w64-ucrt-x86_64-gcc
 
+      - name: Release number and build version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          # R1, R2, R3... is the 4th part of the version (1.5.1 R2 = 1.5.1.2),
+          # so the tag, the exe and the app's own update check all agree. It
+          # continues after the highest published number; the first release was
+          # tagged -R1, so that form is counted too.
+          $json = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName
+          if ($LASTEXITCODE) { throw "gh release list failed ($LASTEXITCODE)" }
+          $last = 0
+          foreach ($release in ($json | ConvertFrom-Json)) {
+            if ($release.tagName -match '^v\d+\.\d+\.\d+\.(\d+)$') { $last = [Math]::Max($last, [int]$Matches[1]) }
+            elseif ($release.tagName -match '-R(\d+)$') { $last = [Math]::Max($last, [int]$Matches[1]) }
+          }
+          $number = $last + 1
+
+          # The source keeps the base version, bumped by hand. The build gets the
+          # release number as its 4th part: numeric VERSIONINFO and the two
+          # strings must all agree (checked after compiling, compared by the
+          # updater against the tag).
+          $rc = Get-Content .\icona.rc -Raw
+          if ($rc -notmatch 'FILEVERSION\s+(\d+),(\d+),(\d+),\d+') { throw 'FILEVERSION not found in icona.rc' }
+          $v1 = $Matches[1]; $v2 = $Matches[2]; $v3 = $Matches[3]
+          $base = "$v1.$v2.$v3"
+          $full = "$base.$number"
+          $rc = [regex]::Replace($rc, 'FILEVERSION\s+\d+,\d+,\d+,\d+', "FILEVERSION $v1,$v2,$v3,$number")
+          $rc = [regex]::Replace($rc, 'PRODUCTVERSION\s+\d+,\d+,\d+,\d+', "PRODUCTVERSION $v1,$v2,$v3,$number")
+          $rc = [regex]::Replace($rc, 'VALUE "FileVersion",\s+"[^"]*"', 'VALUE "FileVersion",      "' + $full + '"')
+          $rc = [regex]::Replace($rc, 'VALUE "ProductVersion",\s+"[^"]*"', 'VALUE "ProductVersion",   "' + $full + '"')
+          Set-Content -Path .\icona.rc -Value $rc -Encoding utf8
+
+          Add-Content -Path $env:GITHUB_ENV -Value "RELEASE_NO=$number"
+          Add-Content -Path $env:GITHUB_ENV -Value "VERSION=$base"
+          Add-Content -Path $env:GITHUB_ENV -Value "FULL_VERSION=$full"
+          "Release R$number, version $full (base $base)"
+
       - name: Compile FluidWin.exe
         shell: pwsh
         env:
@@ -78,14 +118,13 @@ jobs:
           $exe = Get-Item .\FluidWin.exe
           if ($exe.Length -lt 1MB) { throw "FluidWin.exe is only $($exe.Length) bytes" }
 
-          # The version lives in icona.rc; the exe must carry the same one (the
-          # app shows it and its update check compares it).
-          $rc = Get-Content .\icona.rc -Raw
-          if ($rc -notmatch 'FILEVERSION\s+(\d+),(\d+),(\d+)') { throw 'FILEVERSION not found in icona.rc' }
-          $version = "$($Matches[1]).$($Matches[2]).$($Matches[3])"
-          if ($exe.VersionInfo.FileVersion -ne $version) {
-            throw "icona.rc says $version but the exe says $($exe.VersionInfo.FileVersion)"
+          # The version was patched in icona.rc before compiling (base +
+          # release number); the exe must carry exactly that one, because the
+          # app's update check compares it with the release tag.
+          if ($exe.VersionInfo.FileVersion -ne $env:FULL_VERSION) {
+            throw "icona.rc says $env:FULL_VERSION but the exe says $($exe.VersionInfo.FileVersion)"
           }
+          $version = $env:VERSION
 
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item .\FluidWin.exe dist\FluidWin.exe -Force
@@ -95,8 +134,7 @@ jobs:
           $hash = (Get-FileHash .\FluidWin.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  FluidWin.exe" | Set-Content -Path dist\FluidWin.exe.sha256 -Encoding ascii
 
-          Add-Content -Path $env:GITHUB_ENV -Value "VERSION=$version"
-          "Version $version, exe $($exe.Length) bytes, sha256 $hash"
+          "Version $env:FULL_VERSION, exe $($exe.Length) bytes, sha256 $hash"
 
       - name: Publish the GitHub release
         # Fork PRs never reach main, and a manual run can build without
@@ -108,34 +146,24 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
 
-          # Release number at the end of the version: R1, R2, R3... The base
-          # version (1.5.1) is bumped by hand in icona.rc; this counter keeps
-          # going after the highest -R<n> already published, so it never
-          # repeats when the base version changes.
-          $json = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName
-          if ($LASTEXITCODE) { throw "gh release list failed ($LASTEXITCODE)" }
-          $last = 0
-          foreach ($release in ($json | ConvertFrom-Json)) {
-            if ($release.tagName -match '-R(\d+)$') { $last = [Math]::Max($last, [int]$Matches[1]) }
-          }
-          $number = $last + 1
-          $tag = "v$env:VERSION-R$number"
+          $number = $env:RELEASE_NO
+          $tag = "v$env:FULL_VERSION"
           $title = "FluidWin $env:VERSION R$number"
           $sha = $env:GITHUB_SHA.Substring(0, 7)
 
           $notes = @'
           **FluidWin {0} R{1}**
 
-          Automatic build from `main` at commit `{2}`.
+          Automatic build from `main` at commit `{2}`. Version `{3}`.
 
           **Download:** **FluidWin.exe** - one file, nothing to install. Or the `FluidWin-{0}.zip` package. Open `FluidWin.exe`; Windows 11 is required.
 
           - Windows may say "Windows protected your PC" (the exe has no digital signature): click **More info**, then **Run anyway**.
           - Closing FluidWin puts the Windows taskbar back; FluidWin never changes Windows system files.
           - SHA-256 of the exe: `FluidWin.exe.sha256`.
-          - Built from the personal fork `nadeemdevapps/FluidWin`; FluidWin's own update check follows the upstream repository.
+          - The update check inside FluidWin follows this repository: the next release updates it by itself.
           '@
-          $notes = $notes -f $env:VERSION, $number, $sha
+          $notes = $notes -f $env:VERSION, $number, $sha, $env:FULL_VERSION
           Set-Content -Path notes.md -Value $notes -Encoding ascii
 
           $assets = @("dist\FluidWin.exe", "dist\FluidWin-$env:VERSION.zip", "dist\FluidWin.exe.sha256")
