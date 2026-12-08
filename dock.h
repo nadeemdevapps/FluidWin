@@ -5840,21 +5840,13 @@ private:
         return r;
     }
 
-    bool anteprimaPropriaASchermoIntero(int i) const {
-        if (i < 0 || i >= (int)voci.size()) return false;
-        const HWND fg = GetForegroundWindow();
-        if (!fg) return false;
-        const auto& finestre = voci[i].finestre;
-        for (HWND h : {GetAncestor(fg, GA_ROOT), GetAncestor(fg, GA_ROOTOWNER)}) {
-            if (!h || std::find(finestre.begin(), finestre.end(), h) == finestre.end() || !IsWindowVisible(h) || IsIconic(h)) continue;
-            if (IsZoomed(h)) return true;
-            RECT r{};
-            MONITORINFO mi{}; mi.cbSize = sizeof(mi);
-            if (!GetWindowRect(h, &r) || !GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONULL), &mi)) continue;
-            const RECT& m = mi.rcMonitor;
-            if (r.left <= m.left + 2 && r.top <= m.top + 2 && r.right >= m.right - 2 && r.bottom >= m.bottom - 2) return true;
-        }
-        return false;
+    // Si evitano le anteprime solo con un VERO schermo intero (gioco Direct3D, presentazione, video/F11
+    // senza bordi): lo dice gia' schermoInteroAttivo() a schermoIntero(), che accende questi due segnali.
+    // Una finestra soltanto ingrandita (IsZoomed) NON e' schermo intero: e' proprio li' che le anteprime
+    // servono, per passare da una finestra all'altra dell'app in uso (issue: nessuna anteprima sull'icona
+    // dell'app in primo piano).
+    bool anteprimaPropriaASchermoIntero(int) const {
+        return appSchermoIntero || nascostoSchermoIntero;
     }
 
     void apriAnteprime(int i) {
