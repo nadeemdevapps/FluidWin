@@ -35,6 +35,7 @@
 #include "menu.h"
 #include "impostazioni.h"
 #include "osd.h"
+#include "istantanee.h"
 #include <powersetting.h>
 #include <cstring>
 #include "panoramica.h"
@@ -3741,6 +3742,7 @@ static void gestisciEvento(DWORD ev, HWND h) {
         case EVENT_SYSTEM_CAPTURESTART:  suCattura(h); break;
         case EVENT_SYSTEM_CAPTUREEND:    suFineCattura(h); break;
         case EVENT_SYSTEM_MINIMIZESTART:
+            istantanee::ridotta(h);   // la foto presa poco prima diventa quella di questa finestra
             suRiduci(h); break;
         case EVENT_SYSTEM_MINIMIZEEND:
             logf("ripristina %p", h); suRipristina(h);
@@ -3771,6 +3773,7 @@ static void gestisciEvento(DWORD ev, HWND h) {
             [[fallthrough]];
         }
         case EVENT_SYSTEM_FOREGROUND:
+            istantanee::aggiorna(true);   // foto subito della finestra appena passata in primo piano
             segnaAperturaComposta(h);
             traccia(h);
             aggiornaFgZoom();
@@ -3789,6 +3792,7 @@ static void gestisciEvento(DWORD ev, HWND h) {
             suCreata(h);
             break;
         case EVENT_OBJECT_DESTROY:
+            istantanee::dimentica(h);
             if (h == gIndicatoreLuminosita) gIndicatoreLuminosita = nullptr;
             avviaChiusura(h);
             gApertureComposte.erase(h);
@@ -4837,6 +4841,7 @@ static LRESULT CALLBACK procMessaggi(HWND h, UINT m, WPARAM w, LPARAM l) {
                 return 0;
             }
             if (w == 7) {
+                istantanee::aggiorna();        // ultima immagine della finestra in primo piano (ogni 400 ms)
                 controllaTastoIngrandisci();   // mouse fermo sul tasto ingrandisci: riquadro dei layout
                 if (gFotoClic.foto.srv && ora() - gFotoClic.t > 2.5) liberaFotoClic();   // nessuna riduzione dopo il clic
                 controllaAngolo();

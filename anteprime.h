@@ -10,6 +10,7 @@
 #pragma once
 #include "vetro.h"
 #include "testi.h"
+#include "istantanee.h"
 #include <dwmapi.h>
 #include <windowsx.h>
 #include <vector>
@@ -34,7 +35,8 @@ public:
     // dentro l'area di lavoro, con le finestre nell'ordine dato (al massimo quelle che
     // entrano in larghezza). dietro: la finestra delle icone del dock, sotto la quale le schede escono e rientrano
     void apri(const std::vector<HWND>& finestre, RECT icona, LONG cima, RECT area, int indiceIcona, HWND dietro, int latoDock_ = 0) {
-        for (auto& s : schede) s->togliMiniatura();
+        // le schede si riusano per finestre diverse: la bitmap di quella di prima non varrebbe piu'
+        for (auto& s : schede) { s->togliMiniatura(); s->liberaIstantanea(); }
         // (cima: per il dock ai lati e' una x, il bordo interno; l'ancora sta li', all'altezza dell'icona)
         const POINT ancora = latoDock_ >= 2 ? POINT{cima, (icona.top + icona.bottom) / 2} : POINT{(icona.left + icona.right) / 2, cima};
         iconaR = icona; hDietro = dietro;
@@ -174,7 +176,7 @@ public:
         return false;
     }
 
-    ~Anteprime() { for (auto& s : schede) s->togliMiniatura(); if (fTitolo) fTitolo->Release(); }
+    ~Anteprime() { for (auto& s : schede) { s->togliMiniatura(); s->liberaIstantanea(); } if (fTitolo) fTitolo->Release(); }
 
 private:
     static constexpr float LARGO = 200, ALTO = 130, TESTA = 30, PAD = 8, GAP = 12, SALITA = 7;
@@ -187,6 +189,8 @@ private:
     struct Scheda {
         vetro::Finestra v;
         HWND h = nullptr; HTHUMBNAIL th = nullptr;
+        ID2D1Bitmap* istantanea = nullptr;   // ultima immagine prima della riduzione
+        unsigned giroIstantanea = 0;
         std::wstring titolo;
         bool ridotta = false, dentro = false, sopraX = false;
         bool piena = false;   // alla sua misura finale (la x si clicca solo cosi')
@@ -197,6 +201,7 @@ private:
         // contenuto disegnato alla misura finale e rimpicciolito nella finestra di adesso (sc, tx, ty), con opacita' op
         float sc = 1, tx = 0, ty = 0, op = 1;
         void togliMiniatura() { if (th) DwmUnregisterThumbnail(th); th = nullptr; }
+        void liberaIstantanea() { if (istantanea) istantanea->Release(); istantanea = nullptr; }
         void nascondi() { if (v.fin) ShowWindow(v.fin, SW_HIDE); dentro = false; sopraX = false; piena = false; }
     };
     std::vector<std::unique_ptr<Scheda>> schede;   // le prime n sono quelle mostrate
@@ -331,14 +336,16 @@ private:
             s.v.pen->SetColor(s.sopraX ? D2D1::ColorF(1, 1, 1, 1) : s.v.inchiostro(0.7f));
             s.v.rt->DrawLine({cx - 4 * d, cy - 4 * d}, {cx + 4 * d, cy + 4 * d}, s.v.pen, 1.6f * d);
             s.v.rt->DrawLine({cx + 4 * d, cy - 4 * d}, {cx - 4 * d, cy + 4 * d}, s.v.pen, 1.6f * d);
-            // finestra ridotta: niente miniatura di DWM, un riquadro con la scritta
+            // finestra ridotta: niente miniatura di DWM; l'ultima immagine prima della riduzione,
+            // o il vecchio riquadro con la scritta se non si e' riusciti a fotografarla
             if (!s.th) {
                 const float mx = (LARGO / 2 + PAD) * d, my = (PAD + TESTA + ALTO / 2) * d;
                 const D2D1_RECT_F m = {mx - s.mw / 2, my - s.mh / 2, mx + s.mw / 2, my + s.mh / 2};
                 s.v.pen->SetColor(s.v.scuro ? D2D1::ColorF(1, 1, 1, 0.08f) : D2D1::ColorF(0, 0, 0, 0.05f));
                 s.v.rt->FillRoundedRectangle({m, 8 * d, 8 * d}, s.v.pen);
-                s.v.testo(s.ridotta ? testi::t(L"Ridotta a icona", L"Minimized") : testi::t(L"Anteprima non disponibile", L"No preview"),
-                          fTitolo, {m.left + 10 * d, m.top, m.right - 10 * d, m.bottom}, s.v.inchiostro(0.6f));
+                if (!istantanee::disegna(s.v.rt, s.h, s.istantanea, s.giroIstantanea, s.v.giroRt, m))
+                    s.v.testo(s.ridotta ? testi::t(L"Ridotta a icona", L"Minimized") : testi::t(L"Anteprima non disponibile", L"No preview"),
+                              fTitolo, {m.left + 10 * d, m.top, m.right - 10 * d, m.bottom}, s.v.inchiostro(0.6f));
             }
             s.v.rt->PopLayer();
             s.v.rt->SetTransform(D2D1::Matrix3x2F::Identity());

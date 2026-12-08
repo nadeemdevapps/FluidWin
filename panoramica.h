@@ -6,6 +6,7 @@
 #include "vetro.h"
 #include "menu.h"
 #include "altrui.h"
+#include "istantanee.h"
 #include <windowsx.h>
 #include <vector>
 #include <functional>
@@ -208,6 +209,8 @@ private:
         bool ridotta = false;            // ridotta a icona: tessera con l'icona dell'app (#53)
         ID2D1Bitmap* icona = nullptr;    // la sua icona, fatta col render target di adesso (giroIcona)
         unsigned giroIcona = 0;
+        ID2D1Bitmap* istantanea = nullptr;   // ultima immagine prima della riduzione
+        unsigned giroIstantanea = 0;
         RECT da{};          // dov'e' la finestra (parte visibile, coordinate della panoramica)
         RECT fin{};         // rettangolo intero della finestra (la miniatura lo comprende tutto)
         D2D1_RECT_F a{};    // dove va nella griglia (parte visibile)
@@ -255,7 +258,10 @@ private:
     }
 
     void svuota() {
-        for (auto& e : el) if (e.icona) e.icona->Release();
+        for (auto& e : el) {
+            if (e.icona) e.icona->Release();
+            if (e.istantanea) e.istantanea->Release();
+        }
         el.clear();
     }
 
@@ -393,17 +399,20 @@ private:
             v.rt->FillRoundedRectangle({r, rr, rr}, v.pen);
             v.pen->SetColor(D2D1::ColorF(1, 1, 1, 0.14f * a));
             v.rt->DrawRoundedRectangle({r, rr, rr}, v.pen, 1 * d);
-            if (e.icona && e.giroIcona != v.giroRt) { e.icona->Release(); e.icona = nullptr; }   // target rifatto
-            if (!e.icona) {
-                const auto it = iconePx.find(e.h);
-                if (it != iconePx.end() && !it->second.px.empty() &&
-                    SUCCEEDED(v.rt->CreateBitmap(D2D1::SizeU(it->second.w, it->second.h), it->second.px.data(), it->second.w * 4,
-                        D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)), &e.icona))) e.giroIcona = v.giroRt;
-                else e.icona = nullptr;
+            // l'ultima immagine prima della riduzione; se non c'e', l'icona dell'app di prima (#53)
+            if (!istantanee::disegna(v.rt, e.h, e.istantanea, e.giroIstantanea, v.giroRt, r, a)) {
+                if (e.icona && e.giroIcona != v.giroRt) { e.icona->Release(); e.icona = nullptr; }   // target rifatto
+                if (!e.icona) {
+                    const auto it = iconePx.find(e.h);
+                    if (it != iconePx.end() && !it->second.px.empty() &&
+                        SUCCEEDED(v.rt->CreateBitmap(D2D1::SizeU(it->second.w, it->second.h), it->second.px.data(), it->second.w * 4,
+                            D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)), &e.icona))) e.giroIcona = v.giroRt;
+                    else e.icona = nullptr;
+                }
+                const float lato = std::min({96 * d, (r.right - r.left) * 0.4f, (r.bottom - r.top) * 0.4f});
+                const float cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+                if (e.icona) v.rt->DrawBitmap(e.icona, {cx - lato / 2, cy - lato / 2, cx + lato / 2, cy + lato / 2}, a);
             }
-            const float lato = std::min({96 * d, (r.right - r.left) * 0.4f, (r.bottom - r.top) * 0.4f});
-            const float cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
-            if (e.icona) v.rt->DrawBitmap(e.icona, {cx - lato / 2, cy - lato / 2, cx + lato / 2, cy + lato / 2}, a);
         }
         if (sopra >= 0 && sopra < (int)el.size() && k > 0.5) {
             const auto r = attuale(el[sopra], k);
