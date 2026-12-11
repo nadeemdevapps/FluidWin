@@ -5,8 +5,9 @@ upstream repository: it carries its own features on top of the upstream release.
 
 ## Base and sync policy
 
-- The base is upstream **1.6.0** (`0057bd5`, released 2026-12-10). It was brought in
-  on 2026-12-11 through a `sync/1.6.0` branch, then merged into `main`.
+- The base is upstream **1.6.0** (`0057bd5`, released 2026-12-10), synced up to the
+  current upstream tip `8e574c2` (1.6.0 plus three README-localization commits). It
+  was brought in on 2026-12-11 through a `sync/1.6.0` branch, then merged into `main`.
 - `main` is the personal branch. All personal features, fixes, experiments and
   documentation are committed **directly to `main`** and pushed to `origin/main`.
 - When a new upstream release appears: merge `upstream/main` into a `sync/<version>`
