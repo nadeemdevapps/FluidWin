@@ -152,3 +152,21 @@ A programmatic brightness change via WMI left the notch idle. At 0% or 100%, pre
 the same direction makes Windows show its own indicator without sending a level change. FluidWin
 checks for the visible brightness slider in that case before hiding the shared indicator window.
 The Windows indicator can still flash briefly at either limit.
+
+## 8. After the 1.6.0 sync (2026-12-11)
+
+This file was written as a read-only analysis of the 1.5.1 notch. The fork now also
+contains upstream 1.6.0, which adds **the notch steps aside** (#57): when an app
+window sits under the notch, `cercaApp()` / `coperta` / `sottoDaGiri` (checked every
+5 control ticks) make it shrink to a thin line (`FILO = 5` px) so browser tabs below
+stay visible and clickable; resting the mouse on the top edge opens it again. The
+code is in `notch.h` (`controlla`, `compatto`, `corpo`) and was merged alongside our
+shelf thumbnails in the same function.
+
+All personal notch work from sections 1-7 stays: music progress bar and seek,
+compact pills, 12/24-hour clock and weekday/date switches, keep-awake/DND panels,
+timer pause/resume, opening delay, shelf persistence and right-click menu, and the
+brightness scene (manual changes only). With "like Windows" the clock now uses
+1.6.0's `testi::ora()`; the personal explicit 12/24-hour setting still overrides it.
+The new preview styles in `vetrina.h` also use our `istantanee.h` last-frame cache
+for minimized windows.

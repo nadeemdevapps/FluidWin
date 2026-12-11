@@ -29,8 +29,8 @@
 
 namespace aggiorna {
 
-inline const wchar_t* REPO = L"/repos/clooudfn/FluidWin/releases/latest";
-inline const char* PREFISSO_ZIP = "https://github.com/clooudfn/FluidWin/releases/download/";
+inline const wchar_t* REPO = L"/repos/nadeemdevapps/FluidWin/releases/latest";
+inline const char* PREFISSO_ZIP = "https://github.com/nadeemdevapps/FluidWin/releases/download/";
 
 // FluidWin si chiude: i thread smettono al prossimo passo (vedi dettagli::fermato)
 namespace dettagli { inline std::atomic<bool>& fermato(); }
@@ -247,7 +247,7 @@ inline bool leggiRelease(const std::string& j, Versione& v) {
     if (vero("draft") || vero("prerelease")) return false;
     stringa(j, campo(j, rel, "html_url"), pagina);
     v.testo = daUtf8(tag); if (!v.testo.empty() && (v.testo[0] == L'v' || v.testo[0] == L'V')) v.testo.erase(0, 1);
-    v.pagina = pagina.rfind("https://github.com/clooudfn/FluidWin/", 0) == 0 ? daUtf8(pagina) : L"https://github.com/clooudfn/FluidWin/releases/latest";
+    v.pagina = pagina.rfind("https://github.com/nadeemdevapps/FluidWin/", 0) == 0 ? daUtf8(pagina) : L"https://github.com/nadeemdevapps/FluidWin/releases/latest";
     // allegato: il primo .zip il cui nome comincia con FluidWin (FluidWin-1.2.3.zip), oggetto per oggetto dell'array
     size_t a = campo(j, rel, "assets");
     if (a != NIENTE && j[a] == '[') {
